@@ -74,6 +74,11 @@ for (const f of readdirSync("lightbulb").filter((x) => x.endsWith(".json"))) {
       for (const sn of sentences) { if (/\bbuilt from\b/i.test(sn)) { for (const g of sn.matchAll(/\(([^)]{2,40})\)/g)) { if (strip(g[1]).replace(/^(a|an|the|to) /, "") === whole && whole) { add("build-part-equals-whole", k, sn.slice(0, 110)); break; } } } }
     }
     for (const sn of sentences) { if (/\bbuilt from\b[^.]*\band\b[^.]*\bcan (follow|precede|combine)\b/i.test(sn)) { add("two-claims-in-one", k, sn.slice(0, 110)); break; } }
+    for (const sn of sentences) { const m = sn.replace(/\([^)]*\)/g, "").match(/\b(goes with|go with|comes with|come with|is used with|appears in|also appears|English says|Danish says|takes an? |gives an? |describes an? |names an? )/i); if (m) { add("word-acts", k, m[0] + ": " + sn.slice(0, 100)); break; } }
+    for (const sn of sentences) { const pl = sn.replace(/\([^)]*\)/g, ""); const m = pl.match(/\bwith "[^"]+"|\byou say "(at|to) |\bstart with yourself|\bYou then\b|\bwhen you \w+ one\b/i); if (m) { add("mention-vs-use", k, m[0] + ": " + sn.slice(0, 100)); break; } }
+    for (const sn of sentences) { const m = sn.match(/\b(related to|a certain (kind|sort)|a particular (kind|sort)|of a (certain|particular)|fixed phrase|a similar word|something similar)\b/i); if (m) { add("vague-words", k, sn.slice(0, 110)); break; } }
+    for (const sn of sentences) { const m = sn.replace(/"[^"]*"/g, "").match(/\b(subject|object|tense|participle|infinitive|conjugat\w*|preposition|pronoun)\b/i); if (m) { add("grammar-term", k, m[0] + ": " + sn.slice(0, 100)); break; } }
+    { const irr = /\b(stak|brød|ramte|tog|gav|sagde|kom|gik|sad|lå|så|fik|blev|var|havde|skrev|drak|spiste|fandt)\b/; const sd = e.sentence && e.sentence.da; for (const sn of sentences) { const q = [...sn.matchAll(/"([^"]+)"/g)].map((x) => x[1]).find((x) => irr.test(x.toLowerCase())); if (q) { add("changed-form-in-example", k, q.slice(0, 80)); break; } } }
     { const m = ex.match(/\b(a|an) (similar|different|related) (word|verb|noun|adjective|phrase)\b/i); if (m) add("label-without-content", k, ex.slice(Math.max(0, m.index - 40), m.index + 60)); }
     { const m = ex.match(/\balso appears in\b/i); if (m) add("also-appears-in", k, ex.slice(Math.max(0, m.index - 40), m.index + 60)); }
     {
